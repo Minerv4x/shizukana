@@ -1,0 +1,1 @@
+ALTER TABLE "anime_anilist_cache" ADD COLUMN "expires_at" timestamp NOT NULL;

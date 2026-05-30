@@ -1,0 +1,91 @@
+import { notFound } from "next/navigation";
+import { AdminPanel } from "./admin-panel";
+import { AnimeHeader } from "@/components/AnimeHeader";
+import { AnimeEpisodes } from "@/components/AnimeEpisodes";
+
+import { getAnilistCached } from "@/actions/anilist";
+import { db } from "@/db";
+import { animeAnilistMapping } from "@/db/schema";
+import { eq } from "drizzle-orm";
+
+async function getAnimeData(slug: string) {
+  const res = await fetch(`${process.env.API_LINK}/anime/${slug}`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) return null;
+  return res.json();
+}
+
+async function getAniListById(id: number) {
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: `query ($id: Int){ Media(id:$id,type:ANIME){ id title { romaji english native } description episodes status duration genres averageScore popularity season seasonYear bannerImage coverImage { extraLarge } streamingEpisodes { title thumbnail } } }`,
+      variables: { id },
+    }),
+  });
+
+  const data = await res.json();
+  return data?.data?.Media ?? null;
+}
+
+async function getAniListData(title: string) {
+  const query = ` query ($search: String) { Media(search: $search, type: ANIME) { id title { romaji english native } description episodes status duration genres averageScore popularity startDate { year month day } endDate { year month day } season seasonYear studios { edges { node { id name } } } coverImage { extraLarge large medium color } bannerImage trailer { id site thumbnail } streamingEpisodes { title thumbnail url } externalLinks { id site url } characters { edges { node { id name { full } image { large } } role } } staff { edges { node { id name { full } image { large } } role } } } } `;
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: query,
+      variables: { search: title },
+    }),
+  });
+
+  const data = await res.json();
+  return data?.data?.Media ?? null;
+}
+
+export default async function Page({ params }: any) {
+  const { slug } = await params;
+
+  if (!slug) notFound();
+
+  const seriesData = await getAnimeData(slug);
+  if (!seriesData?.data) notFound();
+
+  const anime = seriesData.data.details;
+
+  const mapping = await db.query.animeAnilistMapping.findFirst({
+    where: eq(animeAnilistMapping.animeSlug, slug),
+  });
+
+  let anilistData = null;
+
+  if (mapping?.anilistId) {
+    anilistData = await getAnilistCached(mapping.anilistId);
+  }
+
+  if (!anilistData) {
+    anilistData = await getAniListData(anime.japanese);
+  }
+
+  return (
+    <div>
+      <AdminPanel
+        slug={slug}
+        mapping={mapping}
+        seriesData={seriesData}
+        anilistData={anilistData}
+      />
+
+      <AnimeHeader anime={anime} anilistData={anilistData} />
+
+      <AnimeEpisodes
+        anime={anime}
+        anilistData={anilistData}
+        seriesData={seriesData}
+      />
+    </div>
+  );
+}

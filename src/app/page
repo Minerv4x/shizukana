@@ -1,0 +1,122 @@
+import Navbar from "@/components/landing/navbar";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Shield, Users, Database, Palette } from "lucide-react";
+import Link from "next/link";
+import { ModeToggle } from "@/components/ui/toggle-theme";
+export async function generateMetadata({}) {
+  // Remove '-sub-indo' from the slug
+  const ogImageUrl = `https://cdn.discordapp.com/attachments/1119689717999484948/1340488352150982829/image.png?ex=67b28a90&is=67b13910&hm=1c27d33c692eb9b4c4170666c67eb0ffdcd7a20ec05477b69c05d992c4af955c&`;
+
+  return {
+    title: `Home - ShizuKana`,
+    description: `Stream and download anime episodes in high quality.`,
+    openGraph: {
+      title: `Home - ShizuKana`,
+      description: `Stream and download anime episodes in high quality.`,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `OG Image for`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Watch - ShizuKana`,
+      description: `Stream and download anime episodes in high quality.`,
+      images: [ogImageUrl],
+    },
+  };
+}
+const HomePage = () => {
+  const features = [
+    {
+      icon: <Shield className="h-5 w-5" />,
+      title: "Authentication & Authorization",
+      description:
+        "Complete auth system with email verification, password reset, and role-based access control.",
+      items: [
+        "Email & Password Auth",
+        "Session Management",
+        "Role-based Access",
+        "Account Linking",
+      ],
+    },
+    {
+      icon: <Users className="h-5 w-5" />,
+      title: "User Management",
+      description:
+        "Comprehensive user administration with advanced controls and audit capabilities.",
+      items: [
+        "User Registration",
+        "Profile Management",
+        "Ban/Unban Users",
+        "Session Revocation",
+      ],
+    },
+    {
+      icon: <Database className="h-5 w-5" />,
+      title: "Database & ORM",
+      description:
+        "Modern database setup with type-safe queries and automated migrations.",
+      items: [
+        "PostgreSQL",
+        "Drizzle ORM",
+        "Type Safety",
+        "Automated Migrations",
+      ],
+    },
+    {
+      icon: <Palette className="h-5 w-5" />,
+      title: "Modern UI/UX",
+      description:
+        "Beautiful, responsive design system with accessibility built-in.",
+      items: ["Tailwind CSS", "shadcn ui", "Dark Mode", "Mobile Responsive"],
+    },
+  ];
+
+  const techStack = [
+    "Next.js 15",
+    "Better Auth",
+    "PostgreSQL",
+    "Drizzle ORM",
+    "Tailwind CSS",
+    "shadcn ui",
+    "TypeScript",
+    "React Hook Form",
+    "Zod",
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      <div className="container mx-auto max-w-6xl px-4 py-8">
+        {/* Footer */}
+        <div className="mt-12 border-border/50 border-t pt-8 text-center flex flex-row w-full gap-5 justify-center">
+          <p className="text-muted-foreground">
+            Built with ❤️ by{" "}
+            <Link
+              href="#"
+              target=""
+              className="font-medium text-primary hover:underline"
+            >
+              Minerva
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HomePage;

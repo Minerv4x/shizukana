@@ -16,13 +16,130 @@ async function getAnimeData(slug: string) {
   if (!res.ok) return null;
   return res.json();
 }
+const anilist_query = `query ($search: String) {
+  Media(
+    search: $search
+    type: ANIME
+  ) {
+    id
 
+    title {
+      romaji
+      english
+      native
+    }
+
+    description
+
+    episodes
+    status
+    duration
+
+    genres
+
+    averageScore
+    popularity
+
+    startDate {
+      year
+      month
+      day
+    }
+
+    endDate {
+      year
+      month
+      day
+    }
+
+    season
+    seasonYear
+
+    nextAiringEpisode {
+      episode
+      airingAt
+      timeUntilAiring
+    }
+
+    studios {
+      edges {
+        node {
+          id
+          name
+        }
+      }
+    }
+
+    coverImage {
+      extraLarge
+      large
+      medium
+      color
+    }
+
+    bannerImage
+
+    trailer {
+      id
+      site
+      thumbnail
+    }
+
+    streamingEpisodes {
+      title
+      thumbnail
+      url
+    }
+
+    externalLinks {
+      id
+      site
+      url
+    }
+
+    characters {
+      edges {
+        node {
+          id
+
+          name {
+            full
+          }
+
+          image {
+            large
+          }
+        }
+
+        role
+      }
+    }
+
+    staff {
+      edges {
+        node {
+          id
+
+          name {
+            full
+          }
+
+          image {
+            large
+          }
+        }
+
+        role
+      }
+    }
+  }
+}`;
 async function getAniListById(id: number) {
   const res = await fetch("https://graphql.anilist.co", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: `query ($id: Int){ Media(id:$id,type:ANIME){ id title { romaji english native } description episodes status duration genres averageScore popularity season seasonYear bannerImage coverImage { extraLarge } streamingEpisodes { title thumbnail } } }`,
+      query: anilist_query,
       variables: { id },
     }),
   });
@@ -32,12 +149,12 @@ async function getAniListById(id: number) {
 }
 
 async function getAniListData(title: string) {
-  const query = ` query ($search: String) { Media(search: $search, type: ANIME) { id title { romaji english native } description episodes status duration genres averageScore popularity startDate { year month day } endDate { year month day } season seasonYear studios { edges { node { id name } } } coverImage { extraLarge large medium color } bannerImage trailer { id site thumbnail } streamingEpisodes { title thumbnail url } externalLinks { id site url } characters { edges { node { id name { full } image { large } } role } } staff { edges { node { id name { full } image { large } } role } } } } `;
+  const query = ``;
   const res = await fetch("https://graphql.anilist.co", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: query,
+      query: anilist_query,
       variables: { search: title },
     }),
   });

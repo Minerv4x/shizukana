@@ -130,7 +130,6 @@ export async function fetchAnilistById(anilistId: number) {
             }
           }
         }
-
         staff {
           edges {
             role

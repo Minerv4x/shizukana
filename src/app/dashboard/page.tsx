@@ -26,8 +26,6 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
-
       <div className="container mx-auto max-w-6xl px-4 py-8">
         {/* Quick Actions */}
         <Card className="mb-12">
@@ -80,7 +78,10 @@ const DashboardPage = () => {
                 className="h-auto flex-col gap-2 p-4"
                 asChild
               >
-                <Link href="https://github.com/zexahq/better-auth-starter" target="_blank">
+                <Link
+                  href="https://github.com/zexahq/better-auth-starter"
+                  target="_blank"
+                >
                   <Mail className="h-5 w-5" />
                   <span>Documentation</span>
                 </Link>
@@ -114,11 +115,11 @@ const DashboardPage = () => {
           <p className="text-muted-foreground">
             Built with ❤️ by{" "}
             <Link
-              href="https://zexa.dev"
+              href=""
               target="_blank"
               className="font-medium text-primary hover:underline"
             >
-              Zexa
+              Minerva
             </Link>
           </p>
         </div>

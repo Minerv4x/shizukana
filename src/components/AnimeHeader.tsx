@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 
 type Props = {
   anime: any;
@@ -9,7 +14,13 @@ type Props = {
 
 export function AnimeHeader({ anime, anilistData }: Props) {
   const imageSrc = anilistData?.coverImage?.extraLarge || anime.poster || null;
+  function formatTimeUntil(seconds: number) {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
 
+    return `${days}d ${hours}h ${minutes}m`;
+  }
   return (
     <div>
       {/* Banner */}
@@ -64,6 +75,34 @@ export function AnimeHeader({ anime, anilistData }: Props) {
               <span className="font-medium">
                 ⭐ {anilistData?.averageScore ?? "N/A"}/100
               </span>
+            </div>
+
+            <div className="mt-3">
+              {anilistData?.nextAiringEpisode ? (
+                <>
+                  <HoverCard openDelay={10} closeDelay={100}>
+                    <HoverCardTrigger asChild>
+                      <Button variant="link">Airing</Button>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="flex w-64 flex-col gap-0.5">
+                      <div className="font-semibold"></div>
+                      <div>
+                        {" "}
+                        Ep {anilistData.nextAiringEpisode.episode}:{" "}
+                        {formatTimeUntil(
+                          anilistData.nextAiringEpisode.timeUntilAiring,
+                        )}
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                </>
+              ) : (
+                <p className="text-muted-foreground">
+                  {anilistData?.status === "FINISHED"
+                    ? "Finished Airing"
+                    : "No airing information"}
+                </p>
+              )}
             </div>
 
             {anime.episodeList?.length > 0 && (

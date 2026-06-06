@@ -32,8 +32,9 @@ const Navbar = () => {
         {/* Logo/Brand */}
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+            <div className="rounded-lg">
               <Image
+                className=""
                 src="/favicon.ico"
                 alt="Shizukana"
                 width={24}

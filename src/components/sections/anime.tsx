@@ -51,7 +51,7 @@ export default async function AnimeList() {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-          {posts.data.animeList.map((anime, index) => {
+          {posts.data.animeList.map((anime: any, index: any) => {
             const itemsPerRow = 6;
             const rowIndex = Math.floor(index / itemsPerRow);
             return (

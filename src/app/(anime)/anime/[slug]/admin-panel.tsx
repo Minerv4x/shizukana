@@ -77,7 +77,10 @@ export function AdminPanel({
         </div>
 
         <div className="grid grid-cols-1 gap-2">
-          <SetAnilistDialog slug={slug} currentId={mapping?.anilistId} />
+          <SetAnilistDialog
+            slug={slug}
+            currentId={mapping?.anilistId ?? undefined}
+          />
 
           <Dialog>
             <DialogTrigger asChild>

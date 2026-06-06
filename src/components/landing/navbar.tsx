@@ -21,7 +21,7 @@ const Navbar = () => {
   const { signOut, useSession } = authClient;
   const { data: session } = useSession();
 
-  const role = session?.user?.role;
+  const role = session?.user?.role ?? "";
 
   const isAdmin = ["admin", "owner"].includes(role);
   const isOwner = role === "owner";
@@ -34,12 +34,11 @@ const Navbar = () => {
           <Link href="/" className="flex items-center gap-2">
             <div className="rounded-lg">
               <Image
-                className=""
                 src="/favicon.ico"
                 alt="Shizukana"
                 width={24}
                 height={24}
-                className="h-6 w-6 object-contain"
+                className="h-6 w-6 object-contain rounded-2xl"
               />
             </div>
             <span className="font-bold text-xl">Shizukana</span>

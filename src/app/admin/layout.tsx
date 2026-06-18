@@ -1,20 +1,20 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import DashboardLayout from "@/components/admin/dashboard-layout";
+import { headers } from "next/headers"
+import { notFound } from "next/navigation"
+import DashboardLayout from "@/components/admin/dashboard-layout"
+import { auth } from "@/lib/auth"
 
 export default async function AdminLayout({
-  children,
+    children
 }: Readonly<{
-  children: React.ReactNode;
+    children: React.ReactNode
 }>) {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+    const session = await auth.api.getSession({
+        headers: await headers()
+    })
 
-  if (!session || session.user.role !== "admin") {
-    return notFound();
-  }
+    if (!session || session.user.role !== "admin") {
+        return notFound()
+    }
 
-  return <DashboardLayout>{children}</DashboardLayout>;
+    return <DashboardLayout>{children}</DashboardLayout>
 }

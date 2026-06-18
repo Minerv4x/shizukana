@@ -1,46 +1,46 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import toast from "react-hot-toast";
-import { unbanUser } from "@/utils/auth";
-import type { UserWithDetails } from "@/utils/users";
-import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { useState } from "react"
+import toast from "react-hot-toast"
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog"
+import { unbanUser } from "@/utils/auth"
+import type { UserWithDetails } from "@/utils/users"
 
 interface UserUnbanDialogProps {
-  user: UserWithDetails;
-  isOpen: boolean;
-  onClose: () => void;
+    user: UserWithDetails
+    isOpen: boolean
+    onClose: () => void
 }
 
 export function UserUnbanDialog({
-  user,
-  isOpen,
-  onClose,
+    user,
+    isOpen,
+    onClose
 }: UserUnbanDialogProps) {
-  const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false)
 
-  const handleUnbanUser = async () => {
-    try {
-      setIsLoading(true);
-      await unbanUser(user.id);
-      toast.success(`${user.name || user.email} has been unbanned.`);
-    } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
-    } finally {
-      setIsLoading(false);
+    const handleUnbanUser = async () => {
+        try {
+            setIsLoading(true)
+            await unbanUser(user.id)
+            toast.success(`${user.name || user.email} has been unbanned.`)
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message)
+            }
+        } finally {
+            setIsLoading(false)
+        }
     }
-  };
 
-  return (
-    <ConfirmationDialog
-      isOpen={isOpen}
-      onClose={onClose}
-      onConfirm={handleUnbanUser}
-      title={`Unban User: ${user.name || user.email}`}
-      description="This will restore the user's access to the platform."
-      confirmText={isLoading ? "Processing..." : "Unban User"}
-    />
-  );
+    return (
+        <ConfirmationDialog
+            isOpen={isOpen}
+            onClose={onClose}
+            onConfirm={handleUnbanUser}
+            title={`Unban User: ${user.name || user.email}`}
+            description="This will restore the user's access to the platform."
+            confirmText={isLoading ? "Processing..." : "Unban User"}
+        />
+    )
 }

@@ -1,3 +1,3 @@
-const DEFAULT_LOGIN_REDIRECT = "/dashboard";
+const DEFAULT_LOGIN_REDIRECT = "/dashboard"
 
-export { DEFAULT_LOGIN_REDIRECT };
+export { DEFAULT_LOGIN_REDIRECT }

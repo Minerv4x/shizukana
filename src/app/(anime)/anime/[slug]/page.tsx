@@ -1,20 +1,20 @@
-import { notFound } from "next/navigation";
-import { AdminPanel } from "./admin-panel";
-import { AnimeHeader } from "@/components/AnimeHeader";
-import { AnimeEpisodes } from "@/components/AnimeEpisodes";
-
-import { getAnilistCached } from "@/actions/anilist";
-import { db } from "@/db";
-import { animeAnilistMapping } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq } from "drizzle-orm"
+import { notFound } from "next/navigation"
+import { getAnilistCached } from "@/actions/anilist"
+import { AnimeEpisodes } from "@/components/AnimeEpisodes"
+import { AnimeHeader } from "@/components/AnimeHeader"
+import { db } from "@/db"
+import { animeAnilistMapping } from "@/db/schema"
+import { AdminPanel } from "./admin-panel"
 
 async function getAnimeData(slug: string) {
-  const res = await fetch(`${process.env.API_LINK}/anime/${slug}`, {
-    cache: "no-store",
-  });
+    const res = await fetch(`${process.env.API_LINK}/anime/${slug}`, {
+        cache: "no-store"
+    })
+    console.log(res)
 
-  if (!res.ok) return null;
-  return res.json();
+    if (!res.ok) return null
+    return res.json()
 }
 const anilist_query = `query ($search: String) {
   Media(
@@ -133,76 +133,76 @@ const anilist_query = `query ($search: String) {
       }
     }
   }
-}`;
+}`
 async function getAniListById(id: number) {
-  const res = await fetch("https://graphql.anilist.co", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: anilist_query,
-      variables: { id },
-    }),
-  });
+    const res = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: anilist_query,
+            variables: { id }
+        })
+    })
 
-  const data = await res.json();
-  return data?.data?.Media ?? null;
+    const data = await res.json()
+    return data?.data?.Media ?? null
 }
 
 async function getAniListData(title: string) {
-  const query = ``;
-  const res = await fetch("https://graphql.anilist.co", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      query: anilist_query,
-      variables: { search: title },
-    }),
-  });
+    const query = ``
+    const res = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: anilist_query,
+            variables: { search: title }
+        })
+    })
 
-  const data = await res.json();
-  return data?.data?.Media ?? null;
+    const data = await res.json()
+    return data?.data?.Media ?? null
 }
 
 export default async function Page({ params }: any) {
-  const { slug } = await params;
+    const { slug } = await params
 
-  if (!slug) notFound();
+    if (!slug) notFound()
 
-  const seriesData = await getAnimeData(slug);
-  if (!seriesData?.data) notFound();
+    const seriesData = await getAnimeData(slug)
+    if (!seriesData?.data) notFound()
 
-  const anime = seriesData.data.details;
+    const anime = seriesData.data.details
 
-  const mapping = await db.query.animeAnilistMapping.findFirst({
-    where: eq(animeAnilistMapping.animeSlug, slug),
-  });
+    const mapping = await db.query.animeAnilistMapping.findFirst({
+        where: eq(animeAnilistMapping.animeSlug, slug)
+    })
 
-  let anilistData = null;
+    let anilistData = null
 
-  if (mapping?.anilistId) {
-    anilistData = await getAnilistCached(mapping.anilistId);
-  }
+    if (mapping?.anilistId) {
+        anilistData = await getAnilistCached(mapping.anilistId)
+    }
 
-  if (!anilistData) {
-    anilistData = await getAniListData(anime.japanese);
-  }
+    if (!anilistData) {
+        anilistData = await getAniListData(anime.japanese)
+    }
 
-  return (
-    <div>
-      <AdminPanel
-        slug={slug}
-        mapping={mapping}
-        seriesData={seriesData}
-        anilistData={anilistData}
-      />
+    return (
+        <div>
+            <AdminPanel
+                slug={slug}
+                mapping={mapping}
+                seriesData={seriesData}
+                anilistData={anilistData}
+            />
 
-      <AnimeHeader anime={anime} anilistData={anilistData} />
+            <AnimeHeader anime={anime} anilistData={anilistData} />
 
-      <AnimeEpisodes
-        anime={anime}
-        anilistData={anilistData}
-        seriesData={seriesData}
-      />
-    </div>
-  );
+            <AnimeEpisodes
+                anime={anime}
+                anilistData={anilistData}
+                seriesData={seriesData}
+            />
+        </div>
+    )
 }

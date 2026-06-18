@@ -1,38 +1,38 @@
-"use server";
+"use server"
 
-import { db } from "@/db";
-import { animeAnilistMapping, animeAnilistCache } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm"
+import { revalidatePath } from "next/cache"
+import { db } from "@/db"
+import { animeAnilistCache, animeAnilistMapping } from "@/db/schema"
 
 /* -------------------------------------------------------------------------- */
 /*                                SAVE MAPPING                                */
 /* -------------------------------------------------------------------------- */
 
 export async function saveAnilistMapping(slug: string, anilistId: number) {
-  const existing = await db.query.animeAnilistMapping.findFirst({
-    where: eq(animeAnilistMapping.animeSlug, slug),
-  });
+    const existing = await db.query.animeAnilistMapping.findFirst({
+        where: eq(animeAnilistMapping.animeSlug, slug)
+    })
 
-  if (existing) {
-    await db
-      .update(animeAnilistMapping)
-      .set({
-        anilistId,
-      })
-      .where(eq(animeAnilistMapping.animeSlug, slug));
-  } else {
-    await db.insert(animeAnilistMapping).values({
-      animeSlug: slug,
-      anilistId,
-    });
-  }
+    if (existing) {
+        await db
+            .update(animeAnilistMapping)
+            .set({
+                anilistId
+            })
+            .where(eq(animeAnilistMapping.animeSlug, slug))
+    } else {
+        await db.insert(animeAnilistMapping).values({
+            animeSlug: slug,
+            anilistId
+        })
+    }
 
-  revalidatePath(`/anime/${slug}`);
+    revalidatePath(`/anime/${slug}`)
 
-  return {
-    success: true,
-  };
+    return {
+        success: true
+    }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -40,7 +40,7 @@ export async function saveAnilistMapping(slug: string, anilistId: number) {
 /* -------------------------------------------------------------------------- */
 
 export async function fetchAnilistById(anilistId: number) {
-  const query = `
+    const query = `
     query ($id: Int) {
       Media(id: $id, type: ANIME) {
         id
@@ -149,34 +149,34 @@ export async function fetchAnilistById(anilistId: number) {
         }
       }
     }
-  `;
+  `
 
-  try {
-    const res = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query,
-        variables: {
-          id: anilistId,
-        },
-      }),
-    });
+    try {
+        const res = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                query,
+                variables: {
+                    id: anilistId
+                }
+            })
+        })
 
-    if (!res.ok) {
-      return null;
+        if (!res.ok) {
+            return null
+        }
+
+        const data = await res.json()
+
+        return data?.data?.Media ?? null
+    } catch (error) {
+        console.error("AniList Fetch Error:", error)
+
+        return null
     }
-
-    const data = await res.json();
-
-    return data?.data?.Media ?? null;
-  } catch (error) {
-    console.error("AniList Fetch Error:", error);
-
-    return null;
-  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -184,95 +184,95 @@ export async function fetchAnilistById(anilistId: number) {
 /* -------------------------------------------------------------------------- */
 
 export async function getAnilistCached(anilistId: number) {
-  const cache = await db.query.animeAnilistCache.findFirst({
-    where: eq(animeAnilistCache.anilistId, anilistId),
-  });
+    const cache = await db.query.animeAnilistCache.findFirst({
+        where: eq(animeAnilistCache.anilistId, anilistId)
+    })
 
-  const now = new Date();
+    const now = new Date()
 
-  if (cache && cache.expiresAt && cache.expiresAt > now) {
-    return cache.data;
-  }
+    if (cache && cache.expiresAt && cache.expiresAt > now) {
+        return cache.data
+    }
 
-  const freshData = await fetchAnilistById(anilistId);
+    const freshData = await fetchAnilistById(anilistId)
 
-  if (!freshData) {
-    return cache?.data ?? null;
-  }
+    if (!freshData) {
+        return cache?.data ?? null
+    }
 
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 hari
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 hari
 
-  if (cache) {
-    await db
-      .update(animeAnilistCache)
-      .set({
-        data: freshData,
-        updatedAt: new Date(),
-        expiresAt,
-      })
-      .where(eq(animeAnilistCache.anilistId, anilistId));
-  } else {
-    await db.insert(animeAnilistCache).values({
-      anilistId,
-      data: freshData,
-      updatedAt: new Date(),
-      expiresAt,
-    });
-  }
+    if (cache) {
+        await db
+            .update(animeAnilistCache)
+            .set({
+                data: freshData,
+                updatedAt: new Date(),
+                expiresAt
+            })
+            .where(eq(animeAnilistCache.anilistId, anilistId))
+    } else {
+        await db.insert(animeAnilistCache).values({
+            anilistId,
+            data: freshData,
+            updatedAt: new Date(),
+            expiresAt
+        })
+    }
 
-  return freshData;
+    return freshData
 }
 
 /* -------------------------------------------------------------------------- */
 /*                           REFRESH CACHE MANUALLY                           */
 /* -------------------------------------------------------------------------- */
 export async function deleteAnilistMapping(slug: string) {
-  await db
-    .delete(animeAnilistMapping)
-    .where(eq(animeAnilistMapping.animeSlug, slug));
+    await db
+        .delete(animeAnilistMapping)
+        .where(eq(animeAnilistMapping.animeSlug, slug))
 
-  revalidatePath(`/anime/${slug}`);
+    revalidatePath(`/anime/${slug}`)
 
-  return {
-    success: true,
-  };
+    return {
+        success: true
+    }
 }
 export async function refreshAnilistCache(anilistId: number) {
-  const freshData = await fetchAnilistById(anilistId);
+    const freshData = await fetchAnilistById(anilistId)
 
-  if (!freshData) {
+    if (!freshData) {
+        return {
+            success: false,
+            message: "Failed to fetch AniList data"
+        }
+    }
+
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+    const cache = await db.query.animeAnilistCache.findFirst({
+        where: eq(animeAnilistCache.anilistId, anilistId)
+    })
+
+    if (cache) {
+        await db
+            .update(animeAnilistCache)
+            .set({
+                data: freshData,
+                updatedAt: new Date(),
+                expiresAt
+            })
+            .where(eq(animeAnilistCache.anilistId, anilistId))
+    } else {
+        await db.insert(animeAnilistCache).values({
+            anilistId,
+            data: freshData,
+            updatedAt: new Date(),
+            expiresAt
+        })
+    }
+
     return {
-      success: false,
-      message: "Failed to fetch AniList data",
-    };
-  }
-
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-  const cache = await db.query.animeAnilistCache.findFirst({
-    where: eq(animeAnilistCache.anilistId, anilistId),
-  });
-
-  if (cache) {
-    await db
-      .update(animeAnilistCache)
-      .set({
-        data: freshData,
-        updatedAt: new Date(),
-        expiresAt,
-      })
-      .where(eq(animeAnilistCache.anilistId, anilistId));
-  } else {
-    await db.insert(animeAnilistCache).values({
-      anilistId,
-      data: freshData,
-      updatedAt: new Date(),
-      expiresAt,
-    });
-  }
-
-  return {
-    success: true,
-    message: "AniList cache refreshed successfully",
-  };
+        success: true,
+        message: "AniList cache refreshed successfully"
+    }
 }

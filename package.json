@@ -1,14 +1,14 @@
 {
-    "name": "next-better-auth-starter",
+    "name": "Minerva",
     "version": "2.0.0",
-    "description": "A modern Next.js boilerplate with authentication, admin dashboard, and user management built with Better Auth, Drizzle ORM, and PostgreSQL",
+    "description": "Streaming web app",
     "private": true,
-    "author": "Zexa",
+    "author": "Nerva",
     "license": "MIT",
-    "homepage": "https://zexa.app",
+    "homepage": "https://shizukana.vercel.app",
     "repository": {
         "type": "git",
-        "url": "https://github.com/zexahq/better-auth-starter"
+        "url": "https://github.com/Minerv4x/shizukana"
     },
     "scripts": {
         "dev": "next dev --turbopack",
@@ -27,7 +27,6 @@
         "@fuma-comment/server": "^1.4.2",
         "@hookform/resolvers": "^5.4.0",
         "@radix-ui/react-alert-dialog": "^1.1.17",
-        "@radix-ui/react-avatar": "^1.1.11",
         "@radix-ui/react-avatar": "^1.2.0",
         "@radix-ui/react-dialog": "^1.1.15",
         "@radix-ui/react-dropdown-menu": "^2.1.16",

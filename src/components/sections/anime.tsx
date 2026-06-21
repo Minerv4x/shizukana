@@ -43,7 +43,7 @@ export default async function AnimeList() {
           {Array.from({ length: 10 }).map((_, index) => (
             <div
               key={index}
-              className="aspect-[9/16] w-full animate-pulse rounded-lg bg-gray-200"
+              className="aspect-9/16 w-full animate-pulse rounded-lg bg-gray-200"
             />
           ))}
         </div>

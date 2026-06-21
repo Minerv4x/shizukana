@@ -7,6 +7,7 @@ type Props = {
   anilistData: any;
   seriesData: any;
 };
+
 export function AnimeEpisodes({ anime, anilistData, seriesData }: Props) {
   return (
     <div className="container mx-auto px-4 pb-9">

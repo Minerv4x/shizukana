@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Star } from "lucide-react";
+
 import {
   HoverCard,
   HoverCardContent,
@@ -72,9 +74,10 @@ export function AnimeHeader({ anime, anilistData }: Props) {
               {anilistData?.title?.native}
             </p>
 
-            <div className="mt-3">
+            <div className="mt-3 flex items-center gap-2">
+              <Star className="h-4 w-4" />
               <span className="font-medium">
-                ⭐ {anilistData?.averageScore ?? "N/A"}/100
+                {anilistData?.averageScore ?? "N/A"}/100
               </span>
             </div>
 
@@ -130,9 +133,6 @@ export function AnimeHeader({ anime, anilistData }: Props) {
               <strong>Episodes:</strong> {anilistData?.episodes ?? "-"}
             </p>
             <p>
-              <strong>Status:</strong> {anilistData?.status ?? "-"}
-            </p>
-            <p>
               <strong>Duration:</strong> {anilistData?.duration ?? "-"} min
             </p>
             <p>
@@ -142,10 +142,6 @@ export function AnimeHeader({ anime, anilistData }: Props) {
             <p>
               <strong>Season:</strong> {anilistData?.season}{" "}
               {anilistData?.seasonYear}
-            </p>
-            <p>
-              <strong>Score:</strong> {anilistData?.averageScore}
-              /100
             </p>
           </div>
 

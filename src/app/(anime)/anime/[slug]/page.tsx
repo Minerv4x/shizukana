@@ -161,7 +161,63 @@ async function getAniListData(title: string) {
   const data = await res.json();
   return data?.data?.Media ?? null;
 }
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
 
+  const seriesData = await getAnimeData(slug);
+
+  if (!seriesData?.data) {
+    return {
+      title: "Anime Not Found",
+    };
+  }
+
+  const anime = seriesData.data.details;
+
+  const ogImage =
+    anime.thumbnail ||
+    anime.poster ||
+    anime.image ||
+    "https://cdn.discordapp.com/attachments/1119689717999484948/1340488352150982829/image.png";
+
+  return {
+    title: `Anime - ${anime.title}`,
+    description:
+      anime.synopsis ??
+      anime.description ??
+      "Stream and download anime episodes in high quality.",
+
+    openGraph: {
+      title: anime.title,
+      description:
+        anime.synopsis ??
+        anime.description ??
+        "Stream and download anime episodes in high quality.",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: anime.title,
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: anime.title,
+      description:
+        anime.synopsis ??
+        anime.description ??
+        "Stream and download anime episodes in high quality.",
+      images: [ogImage],
+    },
+  };
+}
 export default async function Page({ params }: any) {
   const { slug } = await params;
 

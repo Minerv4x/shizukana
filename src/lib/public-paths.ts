@@ -6,33 +6,37 @@
  */
 
 export const publicPathsConfig = {
-    // Exact paths that should be publicly accessible
-    exactPaths: ["/"],
+  // Exact paths that should be publicly accessible
+  exactPaths: ["/"],
 
-    // Path prefixes - any path starting with these will be public
-    prefixes: [
-        "/docs/",
-        "/auth/",
-        "/api/auth/",
-        "/anime/",
-        "/episode",
-        "/api/episode",
-        "/api/server"
-    ]
-}
+  // Path prefixes - any path starting with these will be public
+  prefixes: [
+    "/docs/",
+    "/auth/",
+    "/api/auth/",
+    "/anime/",
+    "/episode",
+    "/api/episode",
+    "/api/server",
+    "/genre/",
+    "/schedule/",
+    "/recent",
+    "/completed",
+  ],
+};
 
 export function isPublicPath(pathname: string): boolean {
-    // Check exact path matches
-    if (publicPathsConfig.exactPaths.includes(pathname)) {
-        return true
-    }
+  // Check exact path matches
+  if (publicPathsConfig.exactPaths.includes(pathname)) {
+    return true;
+  }
 
-    // Check prefix matches
-    for (const prefix of publicPathsConfig.prefixes) {
-        if (pathname.startsWith(prefix)) {
-            return true
-        }
+  // Check prefix matches
+  for (const prefix of publicPathsConfig.prefixes) {
+    if (pathname.startsWith(prefix)) {
+      return true;
     }
+  }
 
-    return false
+  return false;
 }

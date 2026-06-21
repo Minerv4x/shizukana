@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 type Props = {
-  anime: string;
-  anilistData: string;
-  seriesData: string;
+  anime: any;
+  anilistData: any;
+  seriesData: any;
 };
 
 export function AnimeEpisodes({ anime, anilistData, seriesData }: Props) {

@@ -17,8 +17,8 @@ type AdminPanelProps = {
   mapping?: {
     anilistId?: number | null;
   } | null;
-  seriesData: string;
-  anilistData: string;
+  seriesData: any;
+  anilistData: any;
 };
 
 export function AdminPanel({

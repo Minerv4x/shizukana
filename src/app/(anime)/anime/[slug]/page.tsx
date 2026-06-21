@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+
 import { getAnilistCached } from "@/actions/anilist";
 import { AnimeEpisodes } from "@/components/AnimeEpisodes";
 import { AnimeHeader } from "@/components/AnimeHeader";

@@ -20,8 +20,8 @@ export const publicPathsConfig = {
     "/api/server",
     "/genre/",
     "/schedule/",
-    "/recent",
-    "/completed",
+    "/recent/",
+    "/completed/",
   ],
 };
 

@@ -176,12 +176,14 @@ export default function EpisodePage() {
 
               <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {quality.urlList.map((item: any) => (
-                  <Button
-                    key={item.url}
-                    variant="secondary"
-                    onClick={() => window.open(item.url, "_blank")}
-                  >
-                    {item.title}
+                  <Button asChild variant="secondary" key={item.url}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.title}
+                    </a>
                   </Button>
                 ))}
               </div>
